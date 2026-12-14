@@ -43,7 +43,7 @@ A collection's prefixes come from three places. All three follow the same rules.
 - **A deposit.** A DAPPER document may carry a top-level `prefixes` map, as DAPPER's tools write it:
 
   ```json
-  {"collection": "reveal-results", "dapper_version": "0.3.3",
+  {"collection": "reveal-results", "dapper_version": "0.3.4",
    "document": {"prefixes": {"MGI": "http://www.informatics.jax.org/accession/MGI:"},
                 "propositions": [...], "claims": [...]}}
   ```

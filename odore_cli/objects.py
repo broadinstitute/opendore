@@ -33,16 +33,14 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
-import re
-
+import dapper
 import yaml
 
 from . import auth
 from . import docs as docs_cli
 
-# The DAPPER release this checkout validates and mints against (vendor/dapper); every deposit names it.
-DAPPER_VERSION = re.search(r"(?m)^version:\s*(\S+)", (Path(__file__).resolve().parent.parent / "vendor" / "dapper"
-                                                        / "schema" / "dapper.yaml").read_text()).group(1)
+# The DAPPER release this installation validates and mints against (requirements.txt); every deposit names it.
+DAPPER_VERSION = dapper.__version__
 
 # The service takes 1,000 objects, 5,000 edges and 16 MB per deposit; parts stay well inside (as the tested
 # reference client did), since sizes are estimated here from compact JSON.

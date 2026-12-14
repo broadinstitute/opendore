@@ -66,7 +66,7 @@ def _gql(query, variables=None):
 def test_health():
     body = client.get("/v1/health").json()
     assert body["status"] == "ok"
-    assert body["dapper_profile"] == "0.3.3"
+    assert body["dapper_profile"] == "0.3.4"
 
 
 def test_swagger_docs_and_contract():

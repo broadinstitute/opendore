@@ -67,7 +67,7 @@ Every node is validated (`service/dapper_validation.py`):
   enum, and references to a class the slot's range allows, written
   `dapper:{Class}.{digest}`;
 - its id is the DAPPER-ID-1 address of its content, computed with dapper's
-  own identity module (`vendor/dapper`).
+  own identity module (the installed `dapper` package).
 
 Not checked: the schema's conditional rules and dapper's provenance lint
 profiles, which are not vendored, and the inside of an inlined object (it is

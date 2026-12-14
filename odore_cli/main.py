@@ -58,7 +58,7 @@ def _require_cli_packages():
     """Name the install command instead of failing mid-command with an ImportError."""
     import importlib.util
 
-    missing = [m for m in ("yaml", "fastapi", "duckdb", "httpx") if importlib.util.find_spec(m) is None]
+    missing = [m for m in ("yaml", "fastapi", "duckdb", "httpx", "dapper") if importlib.util.find_spec(m) is None]
     if missing:
         repo = Path(__file__).resolve().parent.parent
         sys.exit(f"odore: missing Python packages ({', '.join(missing)}). Install the CLI's requirements:\n"

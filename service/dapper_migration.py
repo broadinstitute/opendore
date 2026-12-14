@@ -1,6 +1,6 @@
-"""DAPPER version migrations: bring every stored object, and every served collection claim, up to the vendored DAPPER.
+"""DAPPER version migrations: bring every stored object, and every served collection claim, up to the installed DAPPER.
 
-DAPPER ships a converter step with every release that changes a shape (vendor/dapper/converter/migrate.py, STEPS),
+DAPPER ships a converter step with every release that changes a shape (converter/migrate.py in the installed `dapper` package, STEPS),
 and the steps chain: a document written for any earlier release reaches the current one by applying each step in
 turn, then is re-minted and verified. This module applies that chain to what the repository stores. The operator's
 guide is docs/dapper-version-migration.md; the callers are thin: scripts/dapper_migrate.py, the admin API
@@ -96,7 +96,8 @@ def _parse(ts) -> datetime | None:
 
 @lru_cache(maxsize=1)
 def converter():
-    """DAPPER's converter as vendored with the current schema (vendor/dapper/converter/migrate.py)."""
+    """DAPPER's converter, from the installed release (converter/migrate.py). It is loaded by its path, under a name
+    of its own: scripts/migrate.py here is also a module named `migrate`."""
     path = iv.CURRENT / "converter" / "migrate.py"
     spec = importlib.util.spec_from_file_location("dapper_converter", path)
     module = importlib.util.module_from_spec(spec)
@@ -106,7 +107,7 @@ def converter():
 
 @lru_cache(maxsize=1)
 def versions() -> tuple:
-    """Every vendored DAPPER version, oldest first; the last is the current one (vendor/dapper)."""
+    """Every DAPPER version this service holds, oldest first; the last is the current one (the installed package)."""
     return (*iv.archived(), iv.current())
 
 

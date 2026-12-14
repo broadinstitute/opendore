@@ -3,7 +3,12 @@ fastapi>=0.115
 uvicorn>=0.30
 pyyaml>=6
 pyjwt>=2.8,<3
-# DAPPER-ID-1 minting through dapper's own identity module (vendor/dapper).
+# DAPPER: the schema, identity module (DAPPER-ID-1 minting) and converter of one release, installed as the module
+# `dapper`. This is release 0.3.4, pinned to the commit its tag names, as that commit's archive so the install needs
+# no git. It is not on PyPI, where `dapper` is an unrelated package. To move to another release, follow
+# docs/dapper-version-migration.md ("When DAPPER releases"): the service accepts deposits for this release only.
+dapper-model @ https://github.com/broadinstitute/dapper/archive/58ac4430fe56a5a38a245613cca8851d339a14ac.tar.gz
+# What that identity module imports.
 rdflib>=7,<8
 linkml-runtime>=1.9,<2
 # Collection manifest, template and query validation.

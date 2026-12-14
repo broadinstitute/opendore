@@ -9,7 +9,7 @@ description: >-
   collections they belong to, as an upstream catalog would deposit them.
 owners: [tests]
 methods: [DisMech, CFDE]
-dapper_profile: 0.3.3
+dapper_profile: 0.3.4
 
 object_kinds:
   KnowledgeGap:

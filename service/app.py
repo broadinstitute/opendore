@@ -51,7 +51,7 @@ from .refs import DAPPER_ID_RE, MAX_ID_LENGTH, dapper_refs
 
 ROOT = Path(__file__).resolve().parent.parent
 CONTRACT_VERSION = "0.2.0"
-DAPPER_PROFILE = cidn.DAPPER_VERSION  # the vendored DAPPER release (vendor/dapper)
+DAPPER_PROFILE = cidn.DAPPER_VERSION  # the installed DAPPER release (requirements.txt)
 DEFAULT_COLLECTION = "cfde-inc-v2"  # deposit hints' default gene-set collection
 
 # Identity vs location (design decision 2026-11-09, per Chase): the

@@ -1,6 +1,6 @@
 id: https://broadinstitute.github.io/dapper/model/schema/claims.yaml
 name: dapper_claims
-version: 0.3.1
+version: 0.3.3
 title: DAPPER scientific claims
 description: >-
   Scientific reasoning: propositions, attributed assessments and their

@@ -14,7 +14,7 @@ recomputed (docs/dapper-version-migration.md). Last, it checks that DAPPER's
 converter steps lead from every archived version to the new one, and fails if
 one is missing: stored objects minted under that version could not be migrated.
 
-    .venv/bin/python scripts/vendor_dapper.py --dapper ~/src/research/dapper --ref 0.3.1
+    .venv/bin/python scripts/vendor_dapper.py --dapper ~/src/research/dapper --ref 0.3.3
 """
 from __future__ import annotations
 

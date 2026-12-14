@@ -22,7 +22,7 @@ description: >-
   allelic-expression or editing experiments). Linkage disequilibrium means
   an associated variant may only tag the causal one.
 license: https://opensource.org/license/mit
-version: 0.3.1
+version: 0.3.3
 
 default_prefix: dapper
 default_range: string

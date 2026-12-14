@@ -103,6 +103,32 @@ def test_swagger_docs_and_contract():
     assert cors.headers.get("access-control-allow-origin") == "*"
 
 
+def test_contract_has_no_duplicated_keys():
+    """Swagger UI refuses a document with a duplicated mapping key ("Parser error: duplicated mapping key") and
+    shows nothing; PyYAML keeps the last one silently, so the other contract tests pass over it. Load the served
+    document with a loader that refuses duplicates."""
+    import yaml
+
+    class Strict(yaml.SafeLoader):
+        pass
+
+    duplicates = []
+
+    def mapping(loader, node, deep=False):
+        seen = {}
+        for key_node, _ in node.value:
+            key = loader.construct_object(key_node, deep=True)
+            if key in seen:
+                duplicates.append(f"{key!r} on line {key_node.start_mark.line + 1}, first on line {seen[key]}")
+            seen[key] = key_node.start_mark.line + 1
+        return yaml.SafeLoader.construct_mapping(loader, node, deep)
+
+    Strict.add_constructor(yaml.resolver.BaseResolver.DEFAULT_MAPPING_TAG, mapping)
+    contract = yaml.load(client.get("/v1/openapi.yaml").text, Strict)
+    assert duplicates == []
+    assert contract["openapi"].startswith("3.")
+
+
 def test_deposit_is_idempotent_and_retrievable():
     first = _deposit(_bundle())
     assert first.status_code == 200

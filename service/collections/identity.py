@@ -1,28 +1,27 @@
 """DAPPER-ID-1 minting through dapper's own identity module.
 
-vendor/dapper holds dapper's `dapper_identity.py` and schema at a pinned
-commit (scripts/vendor_dapper.py, VENDOR.json), so every id minted here is the
-id dapper's tooling computes for the same content. Documents are plain DAPPER
-nodes: no `class_name` key. The class is part of the id
-(`dapper:{Class}.{digest}`) and is stored beside the payload.
+DAPPER is installed as a package at one pinned release (requirements.txt): its
+`dapper_identity.py` and schema, so every id minted here is the id dapper's
+tooling computes for the same content. Documents are plain DAPPER nodes: no
+`class_name` key. The class is part of the id (`dapper:{Class}.{digest}`) and
+is stored beside the payload.
 """
 from __future__ import annotations
 
 import json
 import re
-import sys
 import threading
 from functools import lru_cache
 from pathlib import Path
 
+import dapper
+
 ROOT = Path(__file__).resolve().parents[2]
-VENDOR = ROOT / "vendor" / "dapper"
-sys.path.insert(0, str(VENDOR / "identity"))
-import dapper_identity as _dapper  # noqa: E402
+DAPPER_ROOT = dapper.root()  # the installed release: schema/, identity/, converter/ as in DAPPER's repository
+_dapper = dapper.load("dapper_identity")
 
 PROFILE = _dapper.PROFILE  # "DAPPER-ID-1"
-VENDOR_INFO = json.loads((VENDOR / "VENDOR.json").read_text())
-DAPPER_VERSION = re.search(r"(?m)^version:\s*(\S+)", (VENDOR / "schema" / "dapper.yaml").read_text()).group(1)
+DAPPER_VERSION = dapper.__version__  # the one release this service mints with and accepts deposits for
 ID_RE = re.compile(r"^dapper:([A-Za-z]+)\.([A-Za-z0-9_-]{32})\Z")
 
 _lock = threading.Lock()

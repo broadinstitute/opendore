@@ -7,6 +7,7 @@ from __future__ import annotations
 import copy
 import importlib.util
 import json
+import re
 import shutil
 import tempfile
 from pathlib import Path
@@ -74,13 +75,24 @@ def _fetch(object_id):
 
 # --- identity ---------------------------------------------------------------
 
-def test_vendored_identity_reproduces_dappers_frozen_vectors():
-    vectors = json.loads((idn.VENDOR / "identity/test_vectors.json").read_text())["vectors"]
+def test_installed_identity_reproduces_dappers_frozen_vectors():
+    vectors = json.loads((idn.DAPPER_ROOT / "identity/test_vectors.json").read_text())["vectors"]
     assert vectors
     for v in vectors:
         assert idn.mint(v["class"], v["instance"])["id"] == v["expected_id"], v["name"]
-    assert idn.VENDOR_INFO["repository"] == "broadinstitute/dapper"
-    assert idn.DAPPER_VERSION == "0.3.3"
+    assert idn.DAPPER_VERSION == "0.3.4"
+
+
+def test_the_installed_dapper_is_the_one_requirements_pins():
+    """A virtualenv that was not reinstalled after the pin moved mints with another release than the one deployed."""
+    from service.collections import identity_versions as iv
+
+    pin = re.search(r"(?m)^dapper-model @ \S+/archive/([0-9a-f]{40})\.tar\.gz$",
+                    (ROOT / "requirements.txt").read_text())
+    assert pin, "requirements.txt pins dapper-model to a commit's archive"
+    assert iv.installed_commit() == pin.group(1) == iv.current().commit
+    assert iv.current().version == idn.DAPPER_VERSION
+    assert idn.DAPPER_VERSION not in [v.version for v in iv.archived()]
 
 
 def test_mint_refuses_fields_the_class_does_not_have():

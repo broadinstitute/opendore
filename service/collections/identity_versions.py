@@ -1,9 +1,10 @@
 """Every DAPPER version this service can mint with, side by side.
 
-vendor/dapper is the current version: deposits are minted and checked with it
-(service/collections/identity.py). vendor/dapper-archive/<version>/ keeps each
-version vendored before it, with its own dapper_identity.py and schema, so an
-id minted under an older version can still be recomputed and compared with
+The installed `dapper` package is the current version: deposits are minted and
+checked with it (service/collections/identity.py). One environment holds one
+release of a package, so vendor/dapper-archive/<version>/ keeps each version
+used before it as a folder, with its own dapper_identity.py and schema. An id
+minted under an older version can then still be recomputed and compared with
 what the current version mints (scripts/rescan_identity.py,
 docs/dapper-version-migration.md).
 
@@ -14,6 +15,7 @@ slot -> value map, and comparing it between versions says which slots changed.
 """
 from __future__ import annotations
 
+import importlib.metadata
 import importlib.util
 import json
 import re
@@ -21,9 +23,27 @@ from dataclasses import dataclass, field
 from functools import cached_property
 from pathlib import Path
 
+import dapper
+
 ROOT = Path(__file__).resolve().parents[2]
-CURRENT = ROOT / "vendor" / "dapper"
+CURRENT = dapper.root()
 ARCHIVE = ROOT / "vendor" / "dapper-archive"
+
+
+def installed_commit() -> str | None:
+    """The DAPPER commit the installed release was built from, when the installation records it: requirements.txt
+    pins a commit's archive, and pip and uv keep that address beside the package (direct_url.json). None for an
+    installation that names no commit, such as a local checkout."""
+    try:
+        text = importlib.metadata.distribution("dapper-model").read_text("direct_url.json")
+    except importlib.metadata.PackageNotFoundError:
+        return None
+    info = json.loads(text) if text else {}
+    commit = (info.get("vcs_info") or {}).get("commit_id")
+    if commit:
+        return commit
+    found = re.search(r"(?<![0-9a-f])[0-9a-f]{40}(?![0-9a-f])", info.get("url", ""))
+    return found.group(0) if found else None
 
 
 @dataclass
@@ -52,8 +72,10 @@ class DapperVersion:
 
     @cached_property
     def commit(self) -> str | None:
-        info = self.root / "VENDOR.json"
-        return json.loads(info.read_text()).get("commit") if info.exists() else None
+        info = self.root / "VENDOR.json"  # an archived version records the commit it was copied from
+        if info.exists():
+            return json.loads(info.read_text()).get("commit")
+        return installed_commit() if self.root == CURRENT else None
 
     def _cached(self, key, compute):
         if key not in self._cache:
@@ -90,7 +112,9 @@ def current() -> DapperVersion:
 
 
 def archived() -> list[DapperVersion]:
-    """Older vendored versions, oldest first by directory name."""
+    """The versions used before the installed one, oldest first by directory name. A folder that holds the installed
+    version itself is left out: scripts/archive_dapper.py writes it just before the pin moves to the next release."""
     if not ARCHIVE.exists():
         return []
-    return [DapperVersion(p) for p in sorted(ARCHIVE.iterdir()) if (p / "schema" / "dapper.yaml").exists()]
+    kept = [DapperVersion(p) for p in sorted(ARCHIVE.iterdir()) if (p / "schema" / "dapper.yaml").exists()]
+    return [v for v in kept if v.version != dapper.__version__]

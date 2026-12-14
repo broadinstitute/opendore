@@ -44,24 +44,35 @@ An id can therefore change in two ways, and a migration handles both:
 
 ## The vendored versions
 
-- `vendor/dapper/` holds the current DAPPER: schema, identity module and converter. Deposits are checked against
-  it and claims are minted with it.
-- `vendor/dapper-archive/<version>/` keeps every version vendored before it. Each archived version is used to
-  recognise what it minted, and to re-mint a render as that version would have.
+- **The current DAPPER is an installed package** (since 0.3.4): the `dapper-model` line of `requirements.txt` pins
+  one release, by the commit its tag names, and `import dapper` gives its schema, identity module and converter.
+  Deposits are checked against it and claims are minted with it. The pin is a commit's archive, so an install
+  needs no git and a tag that is moved later changes nothing here.
+- `vendor/dapper-archive/<version>/` keeps every version used before it, as folders: one environment holds one
+  installed release. Each archived version is used to recognise what it minted, and to re-mint a render as that
+  version would have.
 - `service/collections/identity_versions.py` loads each version under its own module name.
 
-`scripts/vendor_dapper.py --ref X` archives the outgoing version, vendors X, and then checks that DAPPER's
-converter chains every archived version to X:
+To move to release X:
+
+1. `scripts/archive_dapper.py` copies the installed release into `vendor/dapper-archive/<its version>/`. Do this
+   first: after the pin moves, the outgoing release is no longer installed.
+2. Change the pin in `requirements.txt` to the commit of X's tag, and reinstall
+   (`.venv/bin/pip install -r requirements-dev.txt`). Every environment needs this: a developer's virtualenv, a
+   machine that runs `odore`, and the service image.
+3. `scripts/archive_dapper.py --check` prints DAPPER's converter chain from every archived version to X:
 
 ```
-  migrates from 0.2.1-a1: 0.2.1-a1 -> 0.3.0-a1 -> 0.3.0 -> 0.3.1 -> 0.3.2 -> 0.3.3
-  migrates from 0.3.0-a1: 0.3.0-a1 -> 0.3.0 -> 0.3.1 -> 0.3.2 -> 0.3.3
-  migrates from 0.3.1: 0.3.1 -> 0.3.2 -> 0.3.3
+installed: dapper 0.3.4 (58ac4430fe)
+  migrates from 0.2.1-a1: 0.2.1-a1 -> 0.3.0-a1 -> 0.3.0 -> 0.3.1 -> 0.3.2 -> 0.3.3 -> 0.3.4
+  migrates from 0.3.0-a1: 0.3.0-a1 -> 0.3.0 -> 0.3.1 -> 0.3.2 -> 0.3.3 -> 0.3.4
+  migrates from 0.3.1: 0.3.1 -> 0.3.2 -> 0.3.3 -> 0.3.4
+  migrates from 0.3.3: 0.3.3 -> 0.3.4
 ```
 
 If one cannot reach X, the script fails: objects minted under that version could never be migrated. Ask for the
-missing step in DAPPER; don't merge the vendoring without it. The test suite checks the same thing
-(`tests/test_dapper_migration.py`).
+missing step in DAPPER; don't merge the new pin without it. The test suite checks the same thing
+(`tests/test_dapper_migration.py`), and that the installed release is the one `requirements.txt` pins.
 
 ## What a migration does
 
@@ -256,7 +267,8 @@ QA and prod each have their own database (since 2026-12-11). Apply each migratio
 deployment's console.
 
 1. **In DAPPER:** the release ships its converter step, with fixtures of the previous release and tests.
-2. **Vendor it:** run `scripts/vendor_dapper.py --dapper ~/src/research/dapper --ref <tag>`. It must report a chain
+2. **Pin it:** archive the installed release, move the pin and reinstall
+   ([The vendored versions](#the-vendored-versions)). `scripts/archive_dapper.py --check` must report a chain
    from every archived version. Move the fixtures and version literals over, and run the test suite.
 3. **Move the producers together:** REVEAL, reveal-claims and the collection sources (`dapper_profile`). Each
    service accepts only deposits for its own vendored version, so the claims service and REVEAL deploy together.

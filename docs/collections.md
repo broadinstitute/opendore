@@ -31,7 +31,7 @@ the same claims and the same challenge-query results, and then a second method
 | Collection identity | The **handle** (the manifest's `collection:`, such as `pigean`), decided 2026-11-17 by Chase: it is what a collection is addressed by and what claim ids depend on. A UUID, if one is ever added, is internal to the database and enters no id. A UUID-as-identity design was drafted before this decision and never built; the sections below describe the handle. |
 | Collection in DAPPER | Each release is a DAPPER `ResultCollection` record; the release id is its DAPPER id, and its `collection_key` holds the collection's handle. `ResultCollection` and `GeneSetCollection` both inherit from an abstract DAPPER `Collection` (members plus a version chain). |
 | Bringing data | Upload, an owner's Rows API, or a pointer to a data repository: a Croissant record, a DOI or DRS objects. All three snapshot bytes by sha256. |
-| Ids | DAPPER-ID-1 now, through dapper's own `dapper_identity` at the vendored release (`vendor/dapper/VENDOR.json`; 0.3.3 today). No interim local-dev scheme. |
+| Ids | DAPPER-ID-1 now, through dapper's own `dapper_identity` at the installed release (the `dapper-model` pin in `requirements.txt`; 0.3.4 today). No interim local-dev scheme. |
 | Methods per collection | One is the norm. More than one is allowed, but DAPPER documents it as usually an anti-pattern and the linter warns. |
 | Entity identifiers | Taken from the result files as-is (gene symbols today, HGNC ids if the files change). Nothing is hardcoded. |
 
@@ -93,7 +93,7 @@ collection: pigean                         # the handle: the collection's identi
 title: PIGEAN gene and gene-set associations
 owners: [dig-aggregator-pipeline]
 methods: [PIGEAN]
-dapper_profile: 0.3.3
+dapper_profile: 0.3.4
 dimensions:
   trait:   { entity: Trait }            # resolved through the KPN trait registry
   library: { type: string }             # gene-set library, e.g. cfde-inc-v2
@@ -469,8 +469,8 @@ Open:
 Built, beside the PIGEAN path rather than replacing it:
 
 - **DAPPER-ID-1 minting** (`service/collections/identity.py`) through dapper's
-  own `dapper_identity.py`, vendored with its schema at a pinned release (0.3.3 today)
-  (`vendor/dapper`, refreshed by `scripts/vendor_dapper.py`). It reproduces
+  own `dapper_identity.py`, installed with its schema as the `dapper` package at a pinned
+  release (0.3.4 today; the `dapper-model` line of `requirements.txt`). It reproduces
   dapper's frozen test vectors, and it refuses fields that are not slots of the
   class, so a typo can't silently drop out of an id.
 - **The PIGEAN collection as data** in the toolkit: `collections/pigean/` holds
@@ -624,10 +624,10 @@ do all of this with an `odore login`, no database password and no key
    closed releases only.
 
 **Every deposit names its DAPPER version** (2026-11-28): the body carries
-`"dapper_version": "0.3.3"`, required, and the service refuses (400) any
-version but the vendored one, naming the one it accepts. `odore objects
+`"dapper_version": "0.3.4"`, required, and the service refuses (400) any
+version but the installed one, naming the one it accepts. `odore objects
 deposit` sends it. Documents written for an older version are converted first
-with DAPPER's `converter/migrate.py`, which is vendored with the schema.
+with DAPPER's `converter/migrate.py`, which is installed with the schema.
 
 **A revision carries the release before it** (2026-11-28). Opening a release
 with `{"version": "2026.11.1", "carry_from": "2026.11.0"}` (CLI: `odore

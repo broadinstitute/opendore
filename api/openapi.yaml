@@ -902,7 +902,7 @@ paths:
                   description: >-
                     Required. The DAPPER version the document was written for; only the vendored version is
                     accepted (400 otherwise, naming it). Convert older documents with DAPPER's converter/migrate.py.
-                  example: 0.3.3
+                  example: 0.3.4
                   example: "2026.11.0"
       responses:
         '200':
@@ -939,7 +939,7 @@ paths:
                     type: object
                     properties:
                       identity_profile: { type: string, examples: ['DAPPER-ID-1'] }
-                      dapper_version: { type: string, examples: ['0.3.3'] }
+                      dapper_version: { type: string, examples: ['0.3.4'] }
         '400':
           $ref: '#/components/responses/ValidationProblem'
         '401':

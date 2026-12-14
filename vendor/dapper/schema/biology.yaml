@@ -16,7 +16,7 @@ description: >-
   its contexts in `contexts`, e.g. `[{context_type: AncestryContext,
   ancestry: AA}, {context_type: TraitContext, trait: KPN.TRAIT:0000096}]`.
 license: https://opensource.org/license/mit
-version: 0.3.1
+version: 0.3.3
 
 default_prefix: dapper
 default_range: string

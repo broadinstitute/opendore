@@ -278,9 +278,22 @@ def from_0_3_0(doc: dict, dismech_pages: dict[str, str] | None = None) -> list[s
     return []
 
 
+def from_0_3_1(doc: dict, dismech_pages: dict[str, str] | None = None) -> list[str]:
+    """0.3.1 to 0.3.2. Nothing changes shape: 0.3.2 changes only the paper skills (manuscripts read from their
+    PDF) and the PDF locator, so every 0.3.1 record is valid as it is and keeps its id."""
+    return []
+
+
+def from_0_3_2(doc: dict, dismech_pages: dict[str, str] | None = None) -> list[str]:
+    """0.3.2 to 0.3.3. Nothing changes shape: 0.3.3 changes only the paper skills (a journal's two-column PDF is
+    read, and a relaxed reading) and the PDF locator, so every 0.3.2 record is valid as it is and keeps its id."""
+    return []
+
+
 # Each step: from-version -> (to-version, function). The function edits the
 # document in place, returns notes, and raises Refusal when it cannot convert.
-STEPS = {"0.2.1-a1": ("0.3.0-a1", to_0_3_0), "0.3.0-a1": ("0.3.0", from_0_3_0_a1), "0.3.0": ("0.3.1", from_0_3_0)}
+STEPS = {"0.2.1-a1": ("0.3.0-a1", to_0_3_0), "0.3.0-a1": ("0.3.0", from_0_3_0_a1), "0.3.0": ("0.3.1", from_0_3_0),
+         "0.3.1": ("0.3.2", from_0_3_1), "0.3.2": ("0.3.3", from_0_3_2)}
 
 
 def current_version() -> str:

@@ -24,7 +24,7 @@ description: >-
   dapper.yaml imports them all. A project that needs only attribution and
   provenance can import this module alone.
 license: https://opensource.org/license/mit
-version: 0.3.1
+version: 0.3.3
 
 # ---------------------------------------------------------------------------
 # MIRRORING INVARIANT (NIH/OD — the profile's hard rule)

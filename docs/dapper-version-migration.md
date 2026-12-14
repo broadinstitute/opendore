@@ -54,8 +54,9 @@ An id can therefore change in two ways, and a migration handles both:
 converter chains every archived version to X:
 
 ```
-  migrates from 0.2.1-a1: 0.2.1-a1 -> 0.3.0-a1 -> 0.3.0 -> 0.3.1
-  migrates from 0.3.0-a1: 0.3.0-a1 -> 0.3.0 -> 0.3.1
+  migrates from 0.2.1-a1: 0.2.1-a1 -> 0.3.0-a1 -> 0.3.0 -> 0.3.1 -> 0.3.2 -> 0.3.3
+  migrates from 0.3.0-a1: 0.3.0-a1 -> 0.3.0 -> 0.3.1 -> 0.3.2 -> 0.3.3
+  migrates from 0.3.1: 0.3.1 -> 0.3.2 -> 0.3.3
 ```
 
 If one cannot reach X, the script fails: objects minted under that version could never be migrated. Ask for the

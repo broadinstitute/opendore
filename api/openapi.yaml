@@ -897,13 +897,13 @@ paths:
                 release:
                   type: string
                   description: The open release (version) of `collection`; optional while exactly one is open.
+                  example: "2026.11.0"
                 dapper_version:
                   type: string
                   description: >-
-                    Required. The DAPPER version the document was written for; only the vendored version is
+                    Required. The DAPPER version the document was written for; only the installed version is
                     accepted (400 otherwise, naming it). Convert older documents with DAPPER's converter/migrate.py.
                   example: 0.3.4
-                  example: "2026.11.0"
       responses:
         '200':
           description: >-
